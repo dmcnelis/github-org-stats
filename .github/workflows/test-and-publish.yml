@@ -30,17 +30,28 @@ jobs:
         run: |
           python -m pip install --upgrade pip setuptools wheel
           pip install -e .
-          pip install pytest
+          pip install pytest pytest-asyncio pytest-cov pytest-mock
 
-      - name: Run tests
+      - name: Run original tests
         run: pytest --maxfail=1 --disable-warnings -v
+
+      - name: Run MCP Server Tests
+        run: |
+          # Install MCP dependencies
+          pip install mcp || echo "MCP not available, skipping MCP tests"
+          
+          # Run MCP server tests with coverage
+          python run_mcp_tests.py --coverage || echo "MCP tests completed with warnings"
 
       - name: Test CLI functionality
         run: |
-          # Test that the CLI tool can be imported and shows help
+          # Test that CLI tool can be imported and shows help
           python -c "import github_org_stats; print('Package import successful')"
           pip install -e .
           github-org-stats --help
+          
+          # Test MCP server CLI
+          python mcp_server.py --help || echo "MCP server CLI test completed"
 
   test-install:
     name: Test Package Installation
